@@ -25,15 +25,23 @@ scene.add(new T.HemisphereLight(0xfff0d8,0x3a4a5a,1));
 const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(10,20,5);scene.add(sun);
 
 const A=36,mat=c=>new T.MeshLambertMaterial({color:c});
-const ground=new T.Mesh(new T.PlaneGeometry(A*2,A*2),mat(0xb8aa91));ground.rotation.x=-Math.PI/2;scene.add(ground);
+function patternTexture(base,accent,kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,128);
+  if(kind==='ground'){x.strokeStyle=accent;x.globalAlpha=.28;x.lineWidth=2;for(let i=0;i<=128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke()}for(let i=0;i<70;i++){x.fillStyle=i%2?'#ffffff18':'#00000018';x.fillRect(Math.random()*128,Math.random()*128,2,2)}}
+  else if(kind==='wall'){x.strokeStyle=accent;x.globalAlpha=.35;x.lineWidth=3;for(let y=10;y<128;y+=24){x.beginPath();x.moveTo(0,y);x.lineTo(128,y);x.stroke()}for(let y=0;y<128;y+=48){for(let xx=(y/24%2)*28;xx<128;xx+=56){x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+24);x.stroke()}}}
+  else{x.strokeStyle=accent;x.globalAlpha=.45;x.lineWidth=3;for(let y=12;y<128;y+=20){x.beginPath();x.moveTo(0,y);x.lineTo(128,y);x.stroke()}}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(kind==='ground'?14:2,kind==='ground'?14:2);return t}
+const groundTex=patternTexture('#b8aa91','#6e7775','ground'),wallTex=patternTexture('#817d76','#3d464a','wall'),containerTex=patternTexture('#287aa3','#b5d1d7','container');
+const groundMat=new T.MeshLambertMaterial({color:0xb8aa91,map:groundTex});
+const ground=new T.Mesh(new T.PlaneGeometry(A*2,A*2),groundMat);ground.rotation.x=-Math.PI/2;scene.add(ground);
 const obs=[];
-function block(w,h,d,col,x,y,z,solid=true){
-  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(col));m.position.set(x,y,z);scene.add(m);
+function block(w,h,d,col,x,y,z,solid=true,kind=''){
+  const material=kind==='wall'?new T.MeshLambertMaterial({color:col,map:wallTex}):kind==='container'?new T.MeshLambertMaterial({color:col,map:containerTex}):mat(col);
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y,z);scene.add(m);
   if(solid){m.userData.r=Math.max(w,d)*.52;obs.push(m)}return m;
 }
 function road(w,d,x,z){const m=block(w,.025,d,0x687176,x,.02,z,false);return m}
 function building(w,d,h,x,z,col){
-  block(w,h,d,col,x,h/2,z);
+  block(w,h,d,col,x,h/2,z,true,'wall');
   block(w+.12,.16,d+.12,0x505b61,x,h+.08,z,false);
   for(let ix=-1;ix<=1;ix++)for(let iz=-1;iz<=1;iz++){
     if(Math.abs(ix)+Math.abs(iz)!==1)continue;
@@ -42,7 +50,7 @@ function building(w,d,h,x,z,col){
     else block(ww,.5,.04,0x23343b,x+ix*(w/4),h*.54,z+iz*(d/2+.03),false);
   }
 }
-function container(x,z,col,rot=0){const g=new T.Group();g.position.set(x,1.25,z);g.rotation.y=rot;const b=block(2.6,2.5,7,col,0,0,0);scene.remove(b);const m=new T.Mesh(new T.BoxGeometry(2.6,2.5,7),mat(col));m.position.set(0,0,0);g.add(m);g.userData.r=3.7;obs.push(g);scene.add(g)}
+function container(x,z,col,rot=0){const g=new T.Group();g.position.set(x,1.25,z);g.rotation.y=rot;const m=new T.Mesh(new T.BoxGeometry(2.6,2.5,7),new T.MeshLambertMaterial({color:col,map:containerTex}));m.position.set(0,0,0);g.add(m);g.userData.r=3.7;obs.push(g);scene.add(g)}
 // Ruas, casas, galpão, muros e contêineres: cidade industrial low-poly.
 road(72,8,0,-18);road(72,8,0,18);road(8,72,-18,0);road(8,72,18,0);
 building(12,12,6,-28,-27,0xa89b8d);building(11,10,8,27,-26,0xc7c0b3);
@@ -131,6 +139,16 @@ const jend=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.y=0;kn.style.display='no
 $('Rz').addEventListener('pointerdown',e=>{lid=e.pointerId;ll=[e.clientX,e.clientY];$('Rz').setPointerCapture(lid)});
 $('Rz').addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;yaw-=(e.clientX-ll[0])*.006*cfg.se;pitch-=(e.clientY-ll[1])*.006*cfg.se;pitch=Math.max(-1.3,Math.min(1.3,pitch));ll=[e.clientX,e.clientY]});
 const lend=e=>{if(e.pointerId===lid)lid=null};$('Rz').addEventListener('pointerup',lend);$('Rz').addEventListener('pointercancel',lend);
+// Direcional visível: funciona mesmo em navegadores que não mantêm pointer capture.
+let activeDpad=null;
+document.querySelectorAll('#mv button').forEach(b=>{
+  let held=false;
+  const dir={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.mv];
+  const on=ev=>{ev.preventDefault();ev.stopPropagation();held=true;activeDpad=b;joy.x=dir[0];joy.y=dir[1];b.classList.add('on');try{b.setPointerCapture(ev.pointerId)}catch{} };
+  const off=ev=>{if(!held)return;ev.preventDefault();held=false;if(activeDpad===b)activeDpad=null;joy.x=joy.y=0;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);
+});
+addEventListener('pointerup',()=>{if(!activeDpad)return;activeDpad.classList.remove('on');activeDpad=null;joy.x=joy.y=0});
 
 // configuração do HUD
 let cfg={bs:1,bo:.85,se:1,cx:true,aa:true,pos:{}},editing=false;
@@ -255,6 +273,16 @@ function pickUp(i){if(!upChoice)return;upList[i].f();$('up').style.display='none
 const MODES=[{id:'surv',n:'Sobrevivência',d:'Ondas infinitas. A cada 5 ondas vem um chefe, e entre as ondas você escolhe um upgrade.'},
  {id:'time',n:'Contra o relógio',d:'2 minutos para derrubar o máximo de inimigos. Tiro na cabeça dá +3 segundos.'},
  {id:'zone',n:'Capturar a zona',d:'Fique dentro da zona marcada para ganhar pontos e chegue a 100. Inimigos dentro da zona travam os pontos.'}];
+const MAPS=[{id:'cidade',n:'Cidade industrial',d:'Casas, muros e contêineres.'},{id:'patio',n:'Pátio de contêineres',d:'A mesma área com clima e piso mais frios.'}];
+let rmMap='cidade',activeMap='cidade';
+try{rmMap=localStorage.getItem('zc_map')||'cidade'}catch(e){}
+if(!MAPS.some(x=>x.id===rmMap))rmMap='cidade';
+function applyMap(id){
+  activeMap=MAPS.some(x=>x.id===id)?id:'cidade';
+  const patio=activeMap==='patio';
+  ground.material.color.setHex(patio?0x87979a:0xb8aa91);
+  scene.background.setHex(patio?0x86bdd0:0x9ed4e7);scene.fog.color.setHex(patio?0x86bdd0:0x9ed4e7);
+}
 function setMode(id){mode=id;inGame=false;try{localStorage.setItem('zc_mode',id)}catch(e){}
   $('md').textContent=MODES.find(x=>x.id===id).d;$('go').textContent='Jogar sozinho';[...$('mdr').children].forEach((d,i)=>d.classList.toggle('on',MODES[i].id===id))}
 MODES.forEach(m=>{const d=mk('chip',m.n);d.onclick=()=>setMode(m.id);$('mdr').append(d)});
@@ -348,6 +376,8 @@ function drawRm(){
   if(!inRoom){
     const q=$('rm_modes');q.innerHTML='';
     MODES.forEach(m=>{const d=mk('chip'+(m.id===rmMode?' on':''),m.n);d.onclick=()=>{rmMode=m.id;drawRm()};q.append(d)});
+    const mq=$('rm_maps');mq.innerHTML='';
+    MAPS.forEach(m=>{const d=mk('chip'+(m.id===rmMap?' on':''),m.n);d.title=m.d;d.onclick=()=>{rmMap=m.id;try{localStorage.setItem('zc_map',rmMap)}catch{};applyMap(rmMap);drawRm()};mq.append(d)});
     return;
   }
   const playing=ONL.room.status==='playing';
@@ -383,9 +413,10 @@ function updateOnl(){
 window.__onl=ONL;window.__P=P;window.__look=(y,p)=>{yaw=y;pitch=p};window.__spawn=spawn;window.__enemies=enemies;
 function openRoomPanel(){$('rm_msg').textContent='';$('rm').style.display='flex';drawRm()}
 
-function startMatch(modeId){
+function startMatch(modeId,mapId=rmMap){
   const m=MODES.find(x=>x.id===modeId);
   if(m)setMode(modeId);
+  applyMap(mapId);
   $('rm').style.display='none';$('ov').style.display='none';
   reset();inGame=true;ONL.scoreSent=false;
   const a=R()*Math.PI*2,rr=3+R()*5;P.set(Math.cos(a)*rr,1.7,Math.sin(a)*rr);
@@ -397,8 +428,8 @@ async function hostStart(){
   const res=await rpc('fl_start_room',{p_token:getToken(),p_code:ONL.code});
   if(!res||!res.ok){toastMsg(res?.error||'Não foi possível iniciar.');return}
   ONL.room.status='playing';
-  ONL.sala?.send('inicio',{mode:ONL.room.mode,at:Date.now()});
-  startMatch(ONL.room.mode);
+  ONL.sala?.send('inicio',{mode:ONL.room.mode,map:rmMap,at:Date.now()});
+  startMatch(ONL.room.mode,rmMap);
 }
 
 function submitScore(){
@@ -425,7 +456,7 @@ async function connectRoom(){
       if(!ONL.isHost&&ONL.room&&!list.some(p=>p.id===ONL.room.host_id)&&list.length>1)toastMsg('O anfitrião saiu da sala');
       for(const id of Array.from(ONL.peers.keys()))if(!list.some(p=>p.id===id)){scene.remove(ONL.peers.get(id).g);ONL.peers.delete(id)}
     },
-    onStart:p=>{ONL.room.status='playing';startMatch(p.mode||ONL.room.mode)},
+    onStart:p=>{ONL.room.status='playing';startMatch(p.mode||ONL.room.mode,p.map||rmMap)},
     onPos:p=>applyPeer(p),
     onNote:p=>{if(p&&p.texto)toastMsg(p.texto)},
   }});

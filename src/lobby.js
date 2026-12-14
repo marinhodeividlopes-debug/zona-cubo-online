@@ -12,6 +12,7 @@ let session = null;
 let presence = null;
 let mode = 'surv';
 let rankMode = 'surv';
+let map = 'cidade';
 
 function renderUser() {
   $('#me-name').textContent = session.player.username;
@@ -82,6 +83,7 @@ async function loadRank(next) {
 
 async function createRoom() {
   const btn = $('#create');
+  try { localStorage.setItem('zc_map', map); } catch { /* ignora */ }
   busy(btn, true, 'Criando sala...');
   const res = await rpc('fl_create_room', { p_token: session.token, p_mode: mode });
   busy(btn, false);
@@ -134,6 +136,18 @@ function wire() {
     });
   });
 
+  $$('#maps .mode').forEach((el) => {
+    el.addEventListener('click', () => {
+      map = el.dataset.map;
+      $$('#maps .mode').forEach((item) => {
+        const on = item.dataset.map === map;
+        item.classList.toggle('on', on);
+        item.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      try { localStorage.setItem('zc_map', map); } catch { /* ignora */ }
+    });
+  });
+
   $('#create').addEventListener('click', createRoom);
   $('#join').addEventListener('click', () => joinRoom($('#join-code').value));
 
@@ -172,10 +186,17 @@ async function deepLink() {
   }
   try { mode = localStorage.getItem('zc_mode') || 'surv'; } catch { /* ignora */ }
   if (!MODES[mode]) mode = 'surv';
+  try { map = localStorage.getItem('zc_map') || 'cidade'; } catch { /* ignora */ }
+  if (!['cidade', 'patio'].includes(map)) map = 'cidade';
 
   renderUser();
   renderRoom();
   setMode(mode);
+  $$('#maps .mode').forEach((el) => {
+    const on = el.dataset.map === map;
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
   wire();
   loadRank('surv');
 
