@@ -7,6 +7,7 @@ import { installRotationGate, lockLandscape } from './rotacao.js';
 installRotationGate({ autoLock: true });
 
 const T=THREE,R=Math.random,$=id=>document.getElementById(id);
+setupFullscreenButton($('game-fs'));
 const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
 if(touch)document.body.classList.add('t');
 $('oh').textContent=touch?'Esquerda: andar. Direita: olhar. Botão laranja: atirar. Pular, agachar e correr nos botões.':'WASD: andar. Mouse: olhar e atirar. R: recarregar. Espaço: pular. C: agachar. Shift: correr.';

@@ -2,9 +2,10 @@ import './site.css';
 import { fetchSession, saveSession, rpc, signOut } from './supabase.js';
 import { Presenca } from './room.js';
 import { $, avatarStyle, initials, busy } from './ui.js';
-import { installRotationGate } from './rotacao.js';
+import { installRotationGate, setupFullscreenButton } from './rotacao.js';
 
 installRotationGate();
+setupFullscreenButton($('#fullscreen-btn'));
 
 const params = new URLSearchParams(location.search);
 const salaParam = (params.get('sala') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);

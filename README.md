@@ -72,6 +72,11 @@ aparelho estiver em pé, aparece um aviso de "gire o celular" que bloqueia o uso
 até girar. Quem salvar o site na tela inicial recebe o atalho já em tela cheia e
 na horizontal, porque o `manifest.webmanifest` declara `"orientation": "landscape"`.
 
+Também há um botão **Tela cheia** no início, no lobby e dentro da partida. Ele
+remove a barra de URL quando o navegador permite; tocar novamente no mesmo botão
+sai desse modo. Por segurança, os navegadores só aceitam essa mudança depois de
+um toque ou clique do jogador.
+
 ## Controles
 
 - **PC:** WASD para andar, mouse para olhar/atirar, R recarrega, Espaço pula,

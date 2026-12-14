@@ -522,6 +522,8 @@ p { margin: 0; }
   .top .user-chip .avatar { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
   #logout { padding: 8px 11px; font-size: 12.5px; }
   .top-in { gap: 8px; }
+  #fullscreen-btn { width: 38px; padding: 8px 9px; font-size: 0; justify-content: center; }
+  #fullscreen-btn .fs-icon { font-size: 17px; }
   .hero { padding-bottom: 24px; }
   .section { padding: 40px 0; }
 }

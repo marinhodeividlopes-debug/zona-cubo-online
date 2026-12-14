@@ -1,8 +1,4 @@
-// Mantém o Zona Cubo sempre na horizontal.
-//
-// Em navegadores que permitem (Chrome/Edge/Firefox no Android), o site entra em
-// tela cheia e trava a orientação em "landscape". Quando o aparelho está em pé,
-// aparece um aviso em tela cheia que impede o uso até girar o celular.
+// Controle de orientação e tela cheia do Zona Cubo.
 
 const coarse =
   window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -25,23 +21,68 @@ const CSS = `
   background:linear-gradient(135deg,#ffa24d,#ff4f1d);color:#fff;box-shadow:0 10px 26px #ff5a1f45}
 #gir button:active{transform:translateY(1px)}
 #gir small{color:#7f97a6;font:400 12px Inter,system-ui,sans-serif;max-width:300px;min-height:16px}
+.fullscreen-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.fullscreen-btn .fs-icon{font-size:17px;line-height:1}
+#game-fs{position:fixed;right:14px;top:56px;z-index:7;padding:9px 13px;border:1px solid #ffffff40;border-radius:9px;
+  background:#14202bd9;color:#fff;font:700 13px Inter,system-ui,sans-serif;box-shadow:0 5px 18px #0006}
+#game-fs:hover{background:#ff6b35}
+@media (max-width:520px){#game-fs{right:10px;top:52px;font-size:12px;padding:8px 10px}}
 `;
 
 let overlay = null;
 let note = null;
-let locked = false;
 
 export function portrait() {
   return window.innerHeight > window.innerWidth;
 }
 
-/** Pede tela cheia e trava a orientação. Só funciona a partir de um toque do usuário. */
+export function isFullscreen() {
+  return !!document.fullscreenElement;
+}
+
+/** Entra ou sai do modo tela cheia. A chamada precisa partir de um toque/clique. */
+export async function toggleFullscreen() {
+  try {
+    if (isFullscreen()) {
+      await document.exitFullscreen?.();
+      return false;
+    }
+    const root = document.documentElement;
+    if (!root.requestFullscreen) return false;
+    await root.requestFullscreen({ navigationUI: 'hide' });
+    return true;
+  } catch (e) {
+    return isFullscreen();
+  }
+}
+
+export function fullscreenLabel() {
+  return isFullscreen() ? 'Sair da tela cheia' : 'Tela cheia';
+}
+
+/** Instala um botão que remove/recoloca a barra do navegador. */
+export function setupFullscreenButton(button) {
+  if (!button) return;
+  button.classList.add('fullscreen-btn');
+  const update = () => {
+    button.innerHTML = `<span class="fs-icon">${isFullscreen() ? '⛶' : '⛶'}</span>${fullscreenLabel()}`;
+    button.setAttribute('aria-label', fullscreenLabel());
+    button.setAttribute('title', fullscreenLabel());
+  };
+  button.addEventListener('click', async () => {
+    await toggleFullscreen();
+    update();
+  });
+  document.addEventListener('fullscreenchange', update);
+  update();
+}
+
+/** Pede tela cheia e trava a orientação. Só funciona a partir de um toque. */
 export async function lockLandscape() {
   if (!coarse) return false;
-  const root = document.documentElement;
   try {
-    if (!document.fullscreenElement && root.requestFullscreen) {
-      await root.requestFullscreen({ navigationUI: 'hide' });
+    if (!isFullscreen() && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     }
   } catch (e) {
     /* alguns navegadores recusam tela cheia: seguimos para a trava */
@@ -50,7 +91,6 @@ export async function lockLandscape() {
     const o = window.screen && window.screen.orientation;
     if (o && o.lock) {
       await o.lock('landscape');
-      locked = true;
       return true;
     }
   } catch (e) {
@@ -93,10 +133,7 @@ function build() {
   });
 }
 
-/**
- * Instala o aviso de rotação.
- * autoLock: ao primeiro toque, já entra em tela cheia e trava na horizontal.
- */
+/** Instala o aviso de rotação e, opcionalmente, pede tela cheia no primeiro toque. */
 export function installRotationGate({ autoLock = false } = {}) {
   build();
   refresh();
