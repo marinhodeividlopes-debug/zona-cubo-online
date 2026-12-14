@@ -131,12 +131,12 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR')reload();if(e.c
 addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*.0022*cfg.se;pitch-=e.movementY*.0022*cfg.se;pitch=Math.max(-1.3,Math.min(1.3,pitch))}});
 addEventListener('mousedown',e=>{if(document.pointerLockElement)fire=true;else if(running&&!touch)try{rd.domElement.requestPointerLock()}catch(x){}});addEventListener('mouseup',()=>fire=false);
 
-// Analógico touch: usa touch events nativos como caminho principal e pointer
-// events como fallback. A área inteira da esquerda pode ser usada para andar.
-let jid=null,jo=[0,0],lid=null,ll=[0,0];const kn=$('kn'),L=$('L'),JR=52;
-function joyMove(x,y){let dx=x-jo[0],dy=y-jo[1],l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}joy.x=dx/JR;joy.y=dy/JR;kn.style.left=jo[0]+dx-45+'px';kn.style.top=jo[1]+dy-45+'px'}
-function joyStart(x,y,id){jid=id;jo=[x,y];joyMove(x,y);kn.style.display='block';kn.style.left=x-45+'px';kn.style.top=y-45+'px'}
-function joyEnd(){jid=null;joy.x=joy.y=0;kn.style.display='none'}
+// Único joystick analógico touch. A base fixa controla 360 graus e o botão
+// central retorna ao centro sempre que o dedo é solto.
+let jid=null,lid=null,ll=[0,0];const L=$('L'),stick=$('stick'),JR=48;
+function joyMove(x,y){const r=L.getBoundingClientRect();let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}joy.x=dx/JR;joy.y=dy/JR;stick.style.transform=`translate(${dx}px,${dy}px)`}
+function joyStart(x,y,id){jid=id;joyMove(x,y)}
+function joyEnd(){jid=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}
 L.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();joyStart(e.clientX,e.clientY,e.pointerId);try{L.setPointerCapture(e.pointerId)}catch{}});
 L.addEventListener('pointermove',e=>{if(e.pointerId===jid){e.preventDefault();joyMove(e.clientX,e.clientY)}});
 L.addEventListener('pointerup',e=>{if(e.pointerId===jid)joyEnd()});L.addEventListener('pointercancel',e=>{if(e.pointerId===jid)joyEnd()});
@@ -147,18 +147,6 @@ L.addEventListener('touchcancel',joyEnd,{passive:false});
 $('Rz').addEventListener('pointerdown',e=>{lid=e.pointerId;ll=[e.clientX,e.clientY];$('Rz').setPointerCapture(lid)});
 $('Rz').addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;yaw-=(e.clientX-ll[0])*.006*cfg.se;pitch-=(e.clientY-ll[1])*.006*cfg.se;pitch=Math.max(-1.3,Math.min(1.3,pitch));ll=[e.clientX,e.clientY]});
 const lend=e=>{if(e.pointerId===lid)lid=null};$('Rz').addEventListener('pointerup',lend);$('Rz').addEventListener('pointercancel',lend);
-// Direcional visível: funciona mesmo em navegadores que não mantêm pointer capture.
-let activeDpad=null;
-document.querySelectorAll('#mv button').forEach(b=>{
-  let held=false;
-  const dir={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.mv];
-  const on=ev=>{ev.preventDefault();ev.stopPropagation();held=true;activeDpad=b;joy.x=dir[0];joy.y=dir[1];b.classList.add('on');try{b.setPointerCapture(ev.pointerId)}catch{} };
-  const off=ev=>{if(!held)return;ev.preventDefault();held=false;if(activeDpad===b)activeDpad=null;joy.x=joy.y=0;b.classList.remove('on')};
-  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);
-  b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off,{passive:false});b.addEventListener('touchcancel',off,{passive:false});
-});
-addEventListener('pointerup',()=>{if(!activeDpad)return;activeDpad.classList.remove('on');activeDpad=null;joy.x=joy.y=0});
-
 // configuração do HUD
 let cfg={bs:1,bo:.85,se:1,cx:true,aa:true,pos:{}},editing=false;
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('zc_cfg')||'{}'))}catch(e){}
