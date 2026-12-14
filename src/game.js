@@ -131,11 +131,19 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR')reload();if(e.c
 addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*.0022*cfg.se;pitch-=e.movementY*.0022*cfg.se;pitch=Math.max(-1.3,Math.min(1.3,pitch))}});
 addEventListener('mousedown',e=>{if(document.pointerLockElement)fire=true;else if(running&&!touch)try{rd.domElement.requestPointerLock()}catch(x){}});addEventListener('mouseup',()=>fire=false);
 
-// toque: joystick, olhar, atirar, recarregar
-let jid=null,jo=[0,0],lid=null,ll=[0,0];const kn=$('kn');
-$('L').addEventListener('pointerdown',e=>{jid=e.pointerId;jo=[e.clientX,e.clientY];$('L').setPointerCapture(jid);kn.style.display='block';kn.style.left=jo[0]-45+'px';kn.style.top=jo[1]-45+'px'});
-$('L').addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-jo[0],dy=e.clientY-jo[1];const l=Math.hypot(dx,dy);if(l>45){dx*=45/l;dy*=45/l}joy.x=dx/45;joy.y=dy/45;kn.style.left=jo[0]+dx-45+'px';kn.style.top=jo[1]+dy-45+'px'});
-const jend=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.y=0;kn.style.display='none'}};$('L').addEventListener('pointerup',jend);$('L').addEventListener('pointercancel',jend);
+// Analógico touch: usa touch events nativos como caminho principal e pointer
+// events como fallback. A área inteira da esquerda pode ser usada para andar.
+let jid=null,jo=[0,0],lid=null,ll=[0,0];const kn=$('kn'),L=$('L'),JR=52;
+function joyMove(x,y){let dx=x-jo[0],dy=y-jo[1],l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}joy.x=dx/JR;joy.y=dy/JR;kn.style.left=jo[0]+dx-45+'px';kn.style.top=jo[1]+dy-45+'px'}
+function joyStart(x,y,id){jid=id;jo=[x,y];joyMove(x,y);kn.style.display='block';kn.style.left=x-45+'px';kn.style.top=y-45+'px'}
+function joyEnd(){jid=null;joy.x=joy.y=0;kn.style.display='none'}
+L.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();joyStart(e.clientX,e.clientY,e.pointerId);try{L.setPointerCapture(e.pointerId)}catch{}});
+L.addEventListener('pointermove',e=>{if(e.pointerId===jid){e.preventDefault();joyMove(e.clientX,e.clientY)}});
+L.addEventListener('pointerup',e=>{if(e.pointerId===jid)joyEnd()});L.addEventListener('pointercancel',e=>{if(e.pointerId===jid)joyEnd()});
+L.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];joyStart(t.clientX,t.clientY,t.identifier)},{passive:false});
+L.addEventListener('touchmove',e=>{e.preventDefault();const t=[...e.touches].find(x=>x.identifier===jid);if(t)joyMove(t.clientX,t.clientY)},{passive:false});
+L.addEventListener('touchend',e=>{if([...e.changedTouches].some(t=>t.identifier===jid))joyEnd()},{passive:false});
+L.addEventListener('touchcancel',joyEnd,{passive:false});
 $('Rz').addEventListener('pointerdown',e=>{lid=e.pointerId;ll=[e.clientX,e.clientY];$('Rz').setPointerCapture(lid)});
 $('Rz').addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;yaw-=(e.clientX-ll[0])*.006*cfg.se;pitch-=(e.clientY-ll[1])*.006*cfg.se;pitch=Math.max(-1.3,Math.min(1.3,pitch));ll=[e.clientX,e.clientY]});
 const lend=e=>{if(e.pointerId===lid)lid=null};$('Rz').addEventListener('pointerup',lend);$('Rz').addEventListener('pointercancel',lend);
