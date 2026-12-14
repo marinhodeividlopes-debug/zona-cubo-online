@@ -8,6 +8,8 @@ com código de 5 caracteres e arena compartilhada em tempo real.
 - **Jogo:** Three.js (o mesmo `index.html` do repositório original, agora em módulos).
 - **Contas e salas:** Supabase (Postgres + Realtime).
 - **Site:** Vite (3 páginas) publicado na Vercel.
+- **Equipes:** Contra-terrorista claro ou Terrorista tático escuro, escolhidos no menu Personagem.
+- **Mapa:** cidade industrial low-poly com ruas, casas, galpão, muros, contêineres e caixas.
 
 ## Páginas
 
@@ -29,6 +31,12 @@ com código de 5 caracteres e arena compartilhada em tempo real.
   jogadores (10 vezes por segundo).
 - **Placar:** ao terminar a partida o resultado vai para `fl_matches` por
   `fl_submit_score` e aparece no ranking do lobby.
+
+O mapa e os personagens são construídos com geometrias low-poly dentro do
+Three.js, sem depender de imagens para colisão. A equipe escolhida fica salva
+no aparelho e é enviada junto com a posição para que os outros jogadores vejam
+o uniforme correspondente. O modo de equipes visual está pronto; a regra de
+pontuação ainda é a mesma sobrevivência/tempo/zona da versão anterior.
 
 As tabelas têm RLS ligada e nenhum acesso direto para `anon`/`authenticated`:
 tudo passa pelas funções `SECURITY DEFINER` em `supabase/migrations/001_online.sql`.
