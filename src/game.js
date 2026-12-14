@@ -60,7 +60,10 @@ block(8,2,1.1,0x7b8584,-6,1,-11);block(8,2,1.1,0x7b8584,6,1,-11);block(1.1,3,9,0
 container(-25,-8,0x287aa3,Math.PI/2);container(25,8,0xd34c32,Math.PI/2);container(-5,24,0x287aa3);container(6,-24,0xd34c32);
 [[ -25,2,0xd09d3c],[25,-3,0xd09d3c],[ -4,-4,0xc58c35],[5,5,0xc58c35],[20,-17,0xc58c35]].forEach(([x,z,c])=>{for(let i=0;i<3;i++)block(.7,.7,.7,c,x+(i%2)*.75,.35+i*.65,z+(i%2)*.2)});
 // limites invisíveis/visíveis da área jogável
-[[0,-A,A*2,1],[0,A,A*2,1],[-A,0,1,A*2],[A,0,1,A*2]].forEach(([x,z,w,d])=>block(w,5,d,0x35434a,x,2.5,z));
+// As bordas são visuais; o limite jogável já é aplicado em move().
+// Deixá-las fora da lista de colisão evita que uma parede longa seja tratada
+// como um círculo gigante e prenda o jogador no centro da arena.
+[[0,-A,A*2,1],[0,A,A*2,1],[-A,0,1,A*2],[A,0,1,A*2]].forEach(([x,z,w,d])=>block(w,5,d,0x35434a,x,2.5,z,false));
 
 const WP=[
  {n:'Fuzil',mag:30,rate:.13,rl:1.1,body:20,head:45,cone:.06,len:.55},
