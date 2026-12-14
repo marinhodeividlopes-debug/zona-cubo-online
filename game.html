@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zona Cubo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b2a34">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a34;font-family:system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed}
+#rot{position:fixed;inset:0;z-index:10;background:#14202b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#rot b{font-size:56px;display:block;transform:rotate(90deg)}
+#hud{position:fixed;pointer-events:none;padding:env(safe-area-inset-top,0) 0 0}
+#hb{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px}
+#hb svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px #000)}
+#bar{width:150px;height:14px;background:#0008;border-radius:7px;overflow:hidden;border:1px solid #fff4}
+#hp{height:100%;width:100%;background:linear-gradient(#ff5a5f,#d00000);transition:width .15s}
+#hv{font-weight:700;font-size:14px;text-shadow:0 1px 3px #000;min-width:28px}
+#am{position:absolute;left:14px;top:48px;font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}
+#info{position:absolute;right:14px;top:12px;text-align:right;font-weight:700;text-shadow:0 1px 3px #000}
+#cx{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #fff;border-radius:50%;opacity:.8}
+#hm{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border:3px solid #ff3b30;transform:rotate(45deg);opacity:0;transition:opacity .15s}
+#dm{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #e00;opacity:0;transition:opacity .4s}
+#ov{position:fixed;z-index:8;inset:0;background:#14202bdd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#ov h1{margin:0;font-size:44px;color:#ffb36b;letter-spacing:1px}
+#ov p{margin:0;max-width:340px;line-height:1.45;color:#cfe0ea}
+button.sec{background:#33495a}
+button{font:700 18px system-ui;padding:14px 34px;border:0;border-radius:10px;background:#ff6b35;color:#fff}
+#L,#Rz{position:fixed;display:none;touch-action:none}
+.t #L,.t #Rz{display:block}
+#L{left:0;bottom:0;width:45%;height:55%}
+#Rz{right:0;top:0;width:55%;height:100%}
+:root{--bs:1;--bo:.85}
+.hb{position:fixed;display:none;z-index:5;touch-action:none;border-radius:50%;width:calc(var(--s)*var(--bs));height:calc(var(--s)*var(--bs));opacity:var(--bo);background:#0007;border:2px solid #fff7;color:#fff;font-weight:700;font-size:calc(11px*var(--bs));align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.t .hb{display:flex}
+.hb.on{background:#ff6b35cc}
+#F{--s:88px;right:26px;bottom:44px;background:#ff6b35aa;border-width:3px}
+#B{--s:58px;right:34px;bottom:150px}
+#J{--s:64px;right:140px;bottom:64px}
+#C{--s:64px;right:140px;bottom:140px}
+#S{--s:64px;left:22px;top:36%}
+#G{--s:40px;left:calc(50% - 20px);top:10px;font-size:calc(20px*var(--bs))}
+.edit .hb{outline:2px dashed #ffd166;opacity:1}
+.edit #L,.edit #Rz{pointer-events:none}
+#chp{position:fixed;inset:0;z-index:20;background:#0b141cee;display:none;align-items:center;justify-content:center}
+.cbox{display:flex;gap:14px;background:#1b2a34;border-radius:14px;padding:14px;width:min(640px,94vw);height:min(330px,88vh);box-sizing:border-box}
+#pvw{flex:0 0 36%;background:#14202b;border-radius:10px;overflow:hidden}
+.cr{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+#tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tb{padding:7px 10px;border-radius:8px;background:#33495a;font-size:13px;font-weight:700}
+.tb.on{background:#ff6b35}
+#opts{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row small{width:100%;color:#9fb6c6;font-size:12px}
+.chip{padding:7px 10px;border-radius:8px;background:#26394a;font-size:13px;font-weight:700;border:2px solid transparent}
+.chip.on{border-color:#ff6b35}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff3;box-sizing:border-box}
+.sw.on{border:3px solid #fff}
+#ch_ok{font-size:15px;padding:10px}
+.rw{display:flex;gap:10px}
+.rw button{font-size:15px;padding:12px 18px}
+@media (max-height:420px){#ov h1{font-size:34px}#ov{gap:8px}}
+#ov{justify-content:flex-start;overflow:auto;padding:14px 24px}
+#ov>:first-child{margin-top:auto}#ov>:last-child{margin-bottom:auto}
+@media (max-height:420px){#ov p{font-size:13px}}
+#up{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:6;display:none;text-align:center;background:#14202bee;padding:12px 14px;border-radius:12px}
+#upt{font-weight:700;font-size:14px}#upo{display:flex;gap:8px;margin-top:8px}
+#rm{position:fixed;inset:0;z-index:20;background:#0b141cee;display:none;align-items:center;justify-content:center}
+.col{display:flex;flex-direction:column;gap:10px}
+.box p{margin:0;font-size:13px;color:#cfe0ea;text-align:center}
+.box small{color:#9fb6c6;font-size:12px}
+.box input[type=text]{padding:12px;font:700 20px system-ui;letter-spacing:4px;text-align:center;border-radius:8px;border:0;background:#26394a;color:#fff;text-transform:uppercase}
+#lb_code{font-size:44px;font-weight:800;letter-spacing:8px;color:#ffb36b;text-align:center}
+.rw.wr{flex-wrap:wrap;justify-content:center}
+#cfg,#eb{position:fixed;z-index:20;display:none}
+#cfg{inset:0;background:#0b141cee;align-items:center;justify-content:center}
+.box{background:#1b2a34;border-radius:14px;padding:18px 22px;width:min(380px,88vw);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.box h2{margin:0 0 4px;font-size:20px;color:#ffb36b}
+.box label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#cfe0ea}
+.box label.ck{flex-direction:row;align-items:center;gap:8px}
+.box input[type=range]{width:100%}
+.box button{font-size:16px;padding:11px 20px}
+#eb{left:50%;top:10px;transform:translateX(-50%);background:#14202bee;padding:8px 14px;border-radius:12px;align-items:center;gap:12px;font-size:14px}
+#eb button{font-size:15px;padding:8px 16px}
+#kn{position:fixed;width:90px;height:90px;border-radius:50%;border:2px solid #fff6;background:#fff2;display:none;pointer-events:none}
+
+/* ---------- online ---------- */
+#onl{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:9px;
+  background:rgba(12,21,27,.88);border:1px solid #ffffff26;border-radius:999px;padding:6px 14px;
+  font:600 13px Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 8px 22px #0006}
+#onl .od{width:7px;height:7px;border-radius:50%;background:#5be3b0;box-shadow:0 0 8px #5be3b0}
+#onl b{font-family:'Chakra Petch',system-ui;letter-spacing:.18em;color:#ffb36b}
+#onl span.n{color:#9fb6c6}
+#sb{position:fixed;right:12px;top:92px;z-index:6;display:none;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.sbrow{background:rgba(10,18,24,.78);border:1px solid #ffffff1f;border-radius:8px;padding:3px 9px;
+  font:600 12px Inter,system-ui;display:flex;gap:9px;align-items:center;min-width:118px;justify-content:space-between}
+.sbrow.me{border-color:#ff6b3566}
+.sbrow .nm{color:#dfeaf1;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbrow .pts{color:#5be3b0;font-family:'Chakra Petch',system-ui}
+.box.rm-box{width:min(430px,92vw);background:linear-gradient(180deg,#17262f,#101a21);border:1px solid #ffffff1a;box-shadow:0 30px 80px #000a;gap:12px}
+.rm-box h2{font-family:'Chakra Petch',system-ui;font-size:21px;color:#ffb36b;margin:0}
+.rm-box .sub{font-size:12.5px;color:#9fb6c6;text-align:left}
+.rm-box .sep{display:flex;align-items:center;gap:10px;color:#6f8795;font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+.rm-box .sep::before,.rm-box .sep::after{content:"";flex:1;height:1px;background:#ffffff14}
+.rm-box button{font-family:'Chakra Petch',system-ui;font-size:15px;padding:12px 18px;border-radius:10px;background:linear-gradient(135deg,#ffa24d,#ff4f1d);box-shadow:0 8px 20px #ff5a1f33}
+.rm-box button.sec{background:#26394a;box-shadow:none}
+.rm-box button.link{background:none;box-shadow:none;color:#9fb6c6;font-size:13.5px;padding:6px;text-decoration:underline}
+.rm-box input[type=text]{background:#0c151b;border:1px solid #ffffff26;border-radius:10px;font:700 22px 'Chakra Petch',system-ui;letter-spacing:.32em;padding:12px 8px 12px 16px}
+.rm-box .chip{font-family:'Chakra Petch',system-ui}
+.rm-box .tiny{font-size:11.5px;color:#7f97a6;line-height:1.5}
+.rm-box .pl{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.pl-chip{display:inline-flex;align-items:center;gap:7px;background:#0c151b;border:1px solid #ffffff1a;border-radius:999px;padding:5px 11px;font-size:12.5px}
+.pl-chip .av{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:700 10px 'Chakra Petch',system-ui;color:#10181d}
+.pl-chip .host{color:#ffb36b;font-size:10.5px;font-weight:700}
+#lb_code{font-family:'Chakra Petch',system-ui;font-size:44px;letter-spacing:.22em;color:#ffb36b;text-align:center;line-height:1.1}
+#rm_status{font-size:12px;color:#5be3b0;text-align:center}
+#ov .brand{font-family:'Chakra Petch',system-ui;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ffb36b;opacity:.9}
+#ov h1{font-family:'Chakra Petch',system-ui;text-transform:uppercase}
+#ov button{font-family:'Chakra Petch',system-ui}
+#ov .rw button{font-size:14px;padding:11px 16px}
+#ov .foot-note{font-size:11.5px;color:#8ea6b5;max-width:360px}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="hb"><svg viewBox="0 0 24 24"><path fill="#ff3b3b" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><div id="bar"><div id="hp"></div></div><span id="hv">100</span></div><div id="am"></div>
+  <div id="info"><div id="wv"></div><div id="sc"></div></div>
+  <div id="cx"></div><div id="hm"></div><div id="dm"></div>
+</div>
+<div id="rot"><b>&#128241;</b><p>Gire o celular para jogar na horizontal.</p></div>
+<div id="onl" title="Ver sala"><span class="od"></span><b id="onl_code">-----</b><span class="n" id="onl_n">1</span></div>
+<div id="sb"></div>
+<div id="L"></div><div id="Rz"></div>
+<div id="F" class="hb">Fogo</div><div id="B" class="hb">Recarga</div><div id="J" class="hb">Pular</div><div id="C" class="hb">Agachar</div><div id="S" class="hb">Correr</div><div id="G" class="hb">&#9881;</div>
+<div id="chp"><div class="cbox"><div id="pvw"></div><div class="cr"><div id="tabs"></div><div id="opts"></div><button id="ch_ok">Pronto</button></div></div></div>
+<div id="up"><div id="upt"></div><div id="upo"></div></div>
+<div id="rm"><div class="box rm-box">
+<div id="rm_main" class="col">
+  <h2>Criar ou entrar numa sala</h2>
+  <p class="sub">O anfitrião escolhe o modo e passa o código de 5 caracteres.</p>
+  <small>Modo da sala</small><div class="rw wr" id="rm_modes"></div>
+  <button id="rm_new">Criar sala</button>
+  <div class="sep"><span>ou</span></div>
+  <input id="rm_code" type="text" maxlength="5" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
+  <button id="rm_join" class="sec">Entrar com código</button>
+  <p id="rm_msg"></p>
+  <button id="rm_solo" class="link">Jogar sozinho</button>
+  <button id="rm_back" class="sec">Voltar</button>
+</div>
+<div id="rm_lobby" class="col" style="display:none">
+  <h2 id="lb_title">Sala</h2>
+  <p class="sub">Compartilhe o código com quem vai jogar.</p>
+  <div id="lb_code">-----</div>
+  <p id="rm_status"></p>
+  <p id="lb_mode"></p>
+  <div id="lb_pl" class="pl"></div>
+  <p id="lb_w"></p>
+  <button id="lb_go">Iniciar partida</button>
+  <button id="lb_cp" class="sec">Copiar código</button>
+  <button id="lb_out" class="sec">Sair da sala</button>
+  <p class="tiny">Cada jogador enfrenta as próprias ondas, mas todos dividem a mesma arena e se veem em tempo real.</p>
+</div>
+</div></div>
+<div id="eb"><span>Arraste os botões</span><button id="e_ok">Concluído</button></div>
+<div id="cfg"><div class="box"><h2>Configurar HUD</h2>
+<label>Tamanho dos botões<input type="range" id="c_bs" min=".7" max="1.5" step=".05"></label>
+<label>Opacidade dos botões<input type="range" id="c_bo" min=".3" max="1" step=".05"></label>
+<label>Sensibilidade da câmera<input type="range" id="c_se" min=".5" max="2" step=".05"></label>
+<label class="ck"><input type="checkbox" id="c_cx">Mostrar mira central</label>
+<label class="ck"><input type="checkbox" id="c_aa">Ajuda de mira</label>
+<button id="c_ed">Mover botões</button><button id="c_rs" class="sec">Restaurar padrão</button><button id="c_ok">Pronto</button></div></div><div id="kn"></div>
+<div id="ov"><span class="brand">Zona Cubo · online</span><h1 id="ot">Zona Cubo</h1><p id="os">Sobreviva às ondas de inimigos. A mira ajuda um pouco, mas as cabeçadas valem mais.</p><div class="rw wr" id="mdr"></div><p id="md"></p><button id="go">Jogar sozinho</button><div class="rw"><button id="pb" class="sec">Personagem</button><button id="cb" class="sec">Configurar HUD</button><button id="rb" class="sec">Salas</button></div><p id="oh"></p><p class="foot-note" id="onl_note" style="display:none"></p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" src="/src/game.js"></script>
+
+</body>
+</html>

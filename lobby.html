@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lobby — Zona Cubo</title>
+    <meta name="description" content="Crie uma sala com código ou entre na sala de um amigo e jogue Zona Cubo online." />
+    <meta name="theme-color" content="#0a1015" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-in">
+        <a class="logo" href="/">
+          <span class="logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+              <path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z" />
+              <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+            </svg>
+          </span>
+          Zona Cubo
+        </a>
+        <nav>
+          <a href="/">Início</a>
+          <a href="#ranking">Ranking</a>
+        </nav>
+        <div class="spacer"></div>
+        <span class="live"><span class="dot"></span><span id="live-n">conectando...</span></span>
+        <div class="user-chip">
+          <span class="avatar" id="me-avatar">?</span>
+          <span id="me-name">...</span>
+        </div>
+        <button class="btn small ghost" id="logout" type="button">Sair</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Seu ponto de encontro</span>
+          <h1>Lobby</h1>
+          <p>Abra uma sala e passe o código, ou entre na sala de alguém.</p>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="stack">
+          <section class="card card-pad room-now" id="room-now" hidden>
+            <div class="card-head">
+              <h3>Sua sala está aberta</h3>
+              <span class="hint" id="room-status">aguardando</span>
+            </div>
+            <div class="code" id="room-code">-----</div>
+            <p class="hint" id="room-mode" style="color: var(--muted); font-size: 13.5px; margin-bottom: 16px">
+              Modo
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <a class="btn" id="room-resume" href="#">Voltar para a sala</a>
+              <button class="btn ghost" id="room-leave" type="button">Fechar sala</button>
+            </div>
+          </section>
+
+          <section class="card card-pad">
+            <div class="card-head">
+              <h3>Criar uma sala</h3>
+              <span class="hint">até 8 jogadores</span>
+            </div>
+            <div class="modes" id="modes">
+              <div class="mode on" data-mode="surv" role="radio" tabindex="0" aria-checked="true">
+                <span class="radio"></span>
+                <div>
+                  <b>Sobrevivência</b>
+                  <span>Ondas infinitas. A cada 5 ondas vem um chefe e você escolhe um upgrade.</span>
+                </div>
+              </div>
+              <div class="mode" data-mode="time" role="radio" tabindex="0" aria-checked="false">
+                <span class="radio"></span>
+                <div>
+                  <b>Contra o relógio</b>
+                  <span>2 minutos para derrubar o máximo de inimigos. Tiro na cabeça dá +3s.</span>
+                </div>
+              </div>
+              <div class="mode" data-mode="zone" role="radio" tabindex="0" aria-checked="false">
+                <span class="radio"></span>
+                <div>
+                  <b>Capturar a zona</b>
+                  <span>Fique na zona marcada para somar pontos e chegue a 100.</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn block" id="create" type="button">Criar sala e entrar</button>
+          </section>
+
+          <section class="card card-pad">
+            <div class="card-head">
+              <h3>Entrar com código</h3>
+              <span class="hint">5 letras ou números</span>
+            </div>
+            <div class="join-row">
+              <input
+                id="join-code"
+                class="input code"
+                maxlength="5"
+                inputmode="text"
+                autocapitalize="characters"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="CÓDIGO"
+              />
+              <button class="btn" id="join" type="button">Entrar</button>
+            </div>
+            <p class="msg" id="join-msg" role="alert"></p>
+            <p style="color: var(--muted); font-size: 13px">
+              O código aparece na tela do anfitrião assim que ele cria a sala.
+            </p>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card card-pad" id="ranking">
+            <div class="card-head">
+              <h3>Ranking</h3>
+              <div class="mini-tabs" id="rank-tabs">
+                <button type="button" data-mode="surv" class="on">Ondas</button>
+                <button type="button" data-mode="time">Tempo</button>
+                <button type="button" data-mode="zone">Zona</button>
+              </div>
+            </div>
+            <div class="rank-list" id="rank"><p class="empty">Carregando...</p></div>
+          </section>
+
+          <section class="card card-pad">
+            <div class="card-head">
+              <h3>Online agora</h3>
+              <span class="hint" id="online-n">0</span>
+            </div>
+            <div class="online-list" id="online">
+              <p class="empty">Conectando ao servidor...</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="wrap foot">
+      <span>Zona Cubo · Fogo Livre</span>
+      <span>Salas privadas por código · placar salvo online</span>
+    </footer>
+
+    <script type="module" src="/src/lobby.js"></script>
+  </body>
+</html>

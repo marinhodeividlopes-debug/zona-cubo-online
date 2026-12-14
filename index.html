@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zona Cubo — jogue online com salas e código</title>
+    <meta
+      name="description"
+      content="Crie sua conta, monte uma sala e chame os amigos com um código de 5 letras. Zona Cubo é o jogo de arena em primeira pessoa com salas online."
+    />
+    <meta name="theme-color" content="#0a1015" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-in">
+        <a class="logo" href="/">
+          <span class="logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+              <path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z" />
+              <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+            </svg>
+          </span>
+          Zona Cubo
+        </a>
+        <nav>
+          <a href="#recursos">Recursos</a>
+          <a href="#como">Como jogar</a>
+          <a href="#contas">Contas</a>
+        </nav>
+        <div class="spacer"></div>
+        <span class="live"><span class="dot"></span><span id="live-n">Servidor online</span></span>
+        <a class="btn small ghost" href="#contas" id="top-cta">Entrar</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">Fogo Livre · agora online</span>
+            <h1>A arena <span class="grad">Zona Cubo</span></h1>
+            <p class="lead">
+              Sobreviva às ondas de inimigos com a galera. Crie sua conta em segundos, abra uma
+              sala e mande só o código de 5 letras — quem entrar cai direto na mesma arena.
+            </p>
+            <ul class="hero-points">
+              <li><span class="tick">✓</span><span>Conta com nome e senha, sem e-mail e sem confirmação.</span></li>
+              <li><span class="tick">✓</span><span>Salas com código, lobby ao vivo e até 8 jogadores.</span></li>
+              <li><span class="tick">✓</span><span>Veja os outros jogadores correndo e atirando em tempo real.</span></li>
+            </ul>
+            <div class="keys">
+              <span class="key">WASD</span>
+              <span class="key">Mouse</span>
+              <span class="key">R</span>
+              <span class="key">Espaço</span>
+              <span class="key">Shift</span>
+              <span class="key">ou toque no celular</span>
+            </div>
+          </div>
+
+          <div class="card auth-card" id="auth-card">
+            <div id="auth-form-wrap">
+              <div class="tabs" role="tablist">
+                <button type="button" data-tab="login" class="on" role="tab">Entrar</button>
+                <button type="button" data-tab="signup" role="tab">Criar conta</button>
+              </div>
+              <h3 id="auth-title">Bem-vindo de volta</h3>
+              <p class="sub" id="auth-sub">Use o mesmo nome de jogador que você criou.</p>
+              <form id="form-auth" novalidate>
+                <div class="field">
+                  <label for="u">Nome de jogador</label>
+                  <input id="u" class="input" maxlength="16" autocomplete="username" placeholder="ex: deivid_07" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="p">Senha</label>
+                  <input id="p" class="input" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres" />
+                </div>
+                <div class="field" id="confirm-field" hidden>
+                  <label for="p2">Repetir a senha</label>
+                  <input id="p2" class="input" type="password" autocomplete="new-password" placeholder="digite de novo" />
+                </div>
+                <p class="msg" id="auth-msg" role="alert"></p>
+                <button class="btn block" id="auth-submit" type="submit">Entrar na arena</button>
+              </form>
+              <p class="sub" id="auth-foot">
+                Ainda não tem conta? <a href="#" id="switch">Criar agora</a>
+              </p>
+            </div>
+
+            <div id="auth-logged" hidden>
+              <h3>Você está dentro</h3>
+              <p class="sub">Sessão ativa neste aparelho.</p>
+              <div class="user-chip" style="margin-bottom: 18px">
+                <span class="avatar" id="me-avatar">?</span>
+                <span id="me-name">Jogador</span>
+              </div>
+              <a class="btn block" href="/lobby.html" id="go-lobby">Ir para o lobby</a>
+              <button class="btn block ghost" id="logout" type="button" style="margin-top: 10px">Sair da conta</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-shot" style="margin-top: 42px">
+          <img src="/img/arena.jpg" alt="Arena do Zona Cubo com inimigos em forma de cubo" />
+          <div class="badge"><b id="shot-code">SALA · K7M2Q</b>entre com o código e jogue junto</div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="recursos">
+        <div class="section-head">
+          <span class="eyebrow">Feito para jogar junto</span>
+          <h2>Contas, salas e placar em um só lugar</h2>
+          <p>
+            Tudo que o jogo precisava para deixar de ser sozinho: login rápido, salas privadas por
+            código e ranking de quem aguenta mais onda.
+          </p>
+        </div>
+        <div class="features">
+          <article class="card feature">
+            <div class="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="8" r="3.4" />
+                <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
+              </svg>
+            </div>
+            <h3>Conta com nome e senha</h3>
+            <p>Cadastro em 10 segundos, sem e-mail. A senha é guardada com bcrypt e a sessão fica salva no aparelho.</p>
+          </article>
+          <article class="card feature">
+            <div class="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <rect x="3" y="5" width="8" height="8" rx="1.6" />
+                <rect x="13" y="11" width="8" height="8" rx="1.6" />
+                <path d="M9 17h2a2 2 0 0 0 2-2" />
+              </svg>
+            </div>
+            <h3>Salas com código</h3>
+            <p>Crie a sala, escolha o modo e compartilhe o código. O lobby mostra quem entrou e o anfitrião dá o start.</p>
+          </article>
+          <article class="card feature">
+            <div class="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 18V9M10 18V5M16 18v-6M22 18h-2" />
+              </svg>
+            </div>
+            <h3>Placar online</h3>
+            <p>Cada partida entra no ranking do modo escolhido. Compare sua melhor onda com a dos amigos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" id="como">
+        <div class="section-head">
+          <span class="eyebrow">Três passos</span>
+          <h2>Do login ao primeiro tiro</h2>
+        </div>
+        <div class="steps">
+          <article class="card step">
+            <div class="n">01</div>
+            <h3>Crie sua conta</h3>
+            <p>Escolha um nome de jogador e uma senha. Sem e-mail, sem confirmação: você já entra no lobby.</p>
+          </article>
+          <article class="card step">
+            <div class="n">02</div>
+            <h3>Abra ou entre numa sala</h3>
+            <p>O anfitrião escolhe o modo e recebe um código de 5 caracteres. Os outros digitam o código para entrar.</p>
+          </article>
+          <article class="card step">
+            <div class="n">03</div>
+            <h3>Joguem juntos</h3>
+            <p>Quando o anfitrião inicia, todo mundo cai na mesma arena. No celular, gire a tela para a horizontal.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <span>Zona Cubo · Fogo Livre</span>
+      <span>Feito com Three.js, Supabase e Vercel.</span>
+    </footer>
+
+    <script type="module" src="/src/auth.js"></script>
+  </body>
+</html>
