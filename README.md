@@ -3,6 +3,8 @@
 Versão online do jogo **Zona Cubo** (Fogo Livre): contas com nome e senha, salas
 com código de 5 caracteres e arena compartilhada em tempo real.
 
+**Jogar:** https://zona-cubo-online.vercel.app
+
 - **Jogo:** Three.js (o mesmo `index.html` do repositório original, agora em módulos).
 - **Contas e salas:** Supabase (Postgres + Realtime).
 - **Site:** Vite (3 páginas) publicado na Vercel.
@@ -54,8 +56,13 @@ design; quem protege os dados são as funções RPC.
 npm run build        # gera dist/
 ```
 
-Na Vercel, o projeto usa o preset **Vite** (build `npm run build`, saída `dist`).
-Cada push na branch `main` gera um novo deploy de produção.
+O projeto na Vercel é o **zona-cubo-online** (`prj_wbx1Q71W8DeLmj12l6kJ8bEmijDn`,
+time `marinhodeividlopes-1505`) e está no ar em https://zona-cubo-online.vercel.app
+
+Como a conta da Vercel ainda não tem a integração do GitHub conectada, o deploy
+não é automático por push. O build da Vercel baixa o tarball desta branch `main`
+e roda `npm install && npm run build` (saída `dist/`), então para publicar
+alterações basta fazer push aqui e pedir um novo deploy.
 
 ## Controles
 
