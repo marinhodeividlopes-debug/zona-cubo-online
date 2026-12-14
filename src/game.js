@@ -2,7 +2,7 @@ import { fetchSession, rpc, goLogin, getToken } from './supabase.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { Sala } from './room.js';
 import { esc as escapeHtml, avatarStyle, initials, copyText } from './ui.js';
-import { installRotationGate, lockLandscape } from './rotacao.js';
+import { installRotationGate, lockLandscape, setupFullscreenButton } from './rotacao.js';
 
 installRotationGate({ autoLock: true });
 
