@@ -147,6 +147,7 @@ document.querySelectorAll('#mv button').forEach(b=>{
   const on=ev=>{ev.preventDefault();ev.stopPropagation();held=true;activeDpad=b;joy.x=dir[0];joy.y=dir[1];b.classList.add('on');try{b.setPointerCapture(ev.pointerId)}catch{} };
   const off=ev=>{if(!held)return;ev.preventDefault();held=false;if(activeDpad===b)activeDpad=null;joy.x=joy.y=0;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);
+  b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off,{passive:false});b.addEventListener('touchcancel',off,{passive:false});
 });
 addEventListener('pointerup',()=>{if(!activeDpad)return;activeDpad.classList.remove('on');activeDpad=null;joy.x=joy.y=0});
 
@@ -184,7 +185,10 @@ function update(dt){time+=dt;
   const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
   const sy=Math.sin(yaw),cy=Math.cos(yaw),run=(sprint||keys.ShiftLeft||keys.ShiftRight)&&f>.3&&!crouch,spd=(crouch?3.2:run?10:6.2)*spdM;
   if(l<.1&&sprint){sprint=false;sync()}
-  move(P,(-sy*f+cy*r)*spd*dt,(-cy*f-sy*r)*spd*dt);
+  // Alguns navegadores móveis entregam deltas quase nulos durante o toque;
+  // usa um passo mínimo apenas no deslocamento para o controle não parecer travado.
+  const moveDt=Math.min(.05,Math.max(dt,1/120));
+  move(P,(-sy*f+cy*r)*spd*moveDt,(-cy*f-sy*r)*spd*moveDt);
   if(wantJump&&jy===0&&vy===0){vy=6.5;if(crouch){crouch=false;sync()}}wantJump=false;
   if(jy>0||vy>0){vy-=18*dt;jy+=vy*dt;if(jy<=0){jy=0;vy=0}}
   eye+=((crouch?1.05:1.7)-eye)*Math.min(1,12*dt);P.y=eye+jy;
