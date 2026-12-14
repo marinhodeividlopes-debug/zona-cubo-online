@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { Sala } from './room.js';
 import { esc as escapeHtml, avatarStyle, initials, copyText } from './ui.js';
 import { installRotationGate, lockLandscape, setupFullscreenButton } from './rotacao.js';
+import { createSoldier } from './soldado.js';
 
 installRotationGate({ autoLock: true });
 
@@ -107,7 +108,7 @@ function spawn(boss){const g=new T.Group(),c=boss?0x8b0000:[0xe4572e,0x7b2cbf,0x
   if(boss)g.scale.setScalar(2);g.position.set(x,0,z);scene.add(g);enemies.push(g)}
 
 const P=cam.position;P.set(0,1.7,0);
-let mode='surv',inGame=false,timeLeft=120,zp=0,zoneT=30,upChoice=false,upDone=false,dmgM=1,rlM=1,rateM=1,spdM=1,sprint=false,crouch=false,wantJump=false,jy=0,vy=0,eye=1.7,yaw=0,pitch=0,hp=100,ammo=W.mag,reloading=0,score=0,wave=0,fire=false,cool=0,running=false,dead=false,spawnT=1,time=0;
+let mode='surv',inGame=false,timeLeft=120,zp=0,zoneT=30,upChoice=false,upDone=false,dmgM=1,rlM=1,rateM=1,spdM=1,sprint=false,crouch=false,wantJump=false,jy=0,vy=0,eye=1.7,yaw=0,pitch=0,hp=100,ammo=W.mag,reloading=0,score=0,wave=0,fire=false,cool=0,running=false,dead=false,spawnT=1,time=0,playerAnim='parado';
 const keys={},joy={x:0,y:0},ray=new T.Raycaster(),fwd=new T.Vector3();
 
 function visible(from,dir,d){ray.set(from,dir);ray.far=d;return ray.intersectObjects(obs).length===0}
@@ -182,6 +183,7 @@ addEventListener('resize',applyCfg);
 function update(dt){time+=dt;
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;
   const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
+  playerAnim=(jy>0||vy>0||wantJump)?'pular':crouch?'agachar':fire?'atirar':l>.1?((sprint||keys.ShiftLeft||keys.ShiftRight)?'correr':'andar'):'parado';
   const sy=Math.sin(yaw),cy=Math.cos(yaw),run=(sprint||keys.ShiftLeft||keys.ShiftRight)&&f>.3&&!crouch,spd=(crouch?3.2:run?10:6.2)*spdM;
   if(l<.1&&sprint){sprint=false;sync()}
   // Alguns navegadores móveis entregam deltas quase nulos durante o toque;
@@ -213,7 +215,7 @@ function update(dt){time+=dt;
     if(wave>0&&!upDone){upDone=true;openUp()}
     else{spawnT-=dt;if(spawnT<=0){wave++;const boss=wave%5===0,n=Math.min(2+wave*2,14)>>(boss?1:0);for(let i=0;i<n;i++)spawn();if(boss)spawn(true);upDone=false;spawnT=2.5}}}
   if(ONL.sala){ONL.syncT-=dt;if(ONL.syncT<=0){ONL.syncT=.1;
-    ONL.sala.send('pos',{id:ONL.me.id,team:chr.team,x:+P.x.toFixed(2),z:+P.z.toFixed(2),ry:+(yaw+Math.PI).toFixed(2),s:Math.round(score),hp:Math.ceil(hp)})}}
+    ONL.sala.send('pos',{id:ONL.me.id,team:chr.team,x:+P.x.toFixed(2),z:+P.z.toFixed(2),ry:+(yaw+Math.PI).toFixed(2),s:Math.round(score),hp:Math.ceil(hp),a:playerAnim})}}
   $('hp').style.width=hp+'%';$('hv').textContent=Math.ceil(hp);$('am').textContent=reloading?'Recarregando...':ammo+' / '+W.mag;$('wv').textContent=mode==='time'?'Tempo '+Math.max(0,Math.ceil(timeLeft))+'s':mode==='zone'?'Zona '+Math.floor(zp)+'/100':'Onda '+wave+(wave%5===0?' (CHEFE)':'');$('sc').textContent=score+' pontos'+(mode==='zone'?'  |  zona muda em '+Math.ceil(zoneT)+'s':'')}
 
 // personagem: 0 = contra-terrorista claro, 1 = terrorista tático escuro
@@ -331,14 +333,14 @@ function applyPeer(p){
   const info=ONL.presence.find(x=>x.id===p.id);
   let o=ONL.peers.get(p.id);
   if(!o){
-    const g=buildAvatar(peerChr(p.id,p.team));
+    const soldier=createSoldier(T);const g=soldier.root;
     g.position.set(p.x,0,p.z);g.rotation.y=p.ry||0;scene.add(g);
     const nome=info?.nome||'Jogador';
     const tag=nameTag(nome);g.add(tag);
-    o={g,tag,target:new T.Vector3(p.x,0,p.z),ry:p.ry||0,last:performance.now(),score:p.s||0,nome};
+    o={g,soldier,tag,target:new T.Vector3(p.x,0,p.z),ry:p.ry||0,last:performance.now(),score:p.s||0,nome,action:p.a||'parado'};
     ONL.peers.set(p.id,o);
   }
-  o.target.set(p.x,0,p.z);o.ry=p.ry||0;o.last=performance.now();o.score=p.s||0;
+  o.target.set(p.x,0,p.z);o.ry=p.ry||0;o.last=performance.now();o.score=p.s||0;o.action=p.a||'parado';
 }
 
 function refreshPeerNames(){
@@ -357,6 +359,7 @@ function renderPeers(dt){
   for(const [id,o] of ONL.peers){
     if(now-o.last>6000){scene.remove(o.g);ONL.peers.delete(id);continue}
     o.g.position.lerp(o.target,Math.min(1,dt*12));
+    o.soldier?.animate(o.action||'parado',now/1000,dt);
     let d=o.ry-o.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));
     o.g.rotation.y+=d*Math.min(1,dt*12);
   }

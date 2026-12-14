@@ -10,6 +10,7 @@ com código de 5 caracteres e arena compartilhada em tempo real.
 - **Site:** Vite (3 páginas) publicado na Vercel.
 - **Equipes:** Contra-terrorista claro ou Terrorista tático escuro, escolhidos no menu Personagem.
 - **Mapa:** cidade industrial low-poly com ruas, casas, galpão, muros, contêineres e caixas.
+- **Soldado 3D:** o modelo procedural enviado em `soldado-3d.html` foi integrado em `src/soldado.js`; jogadores remotos recebem as animações de andar, correr, atirar, agachar e pular junto com a posição.
 
 ## Páginas
 
@@ -27,8 +28,8 @@ com código de 5 caracteres e arena compartilhada em tempo real.
 - **Salas:** `fl_create_room` gera um código único de 5 caracteres; `fl_join_room`
   coloca o jogador na sala (até 8). O anfitrião inicia com `fl_start_room`.
 - **Tempo real:** cada sala é um canal do Supabase Realtime. Presence mostra
-  quem está na sala; Broadcast leva o início da partida e as posições dos
-  jogadores (10 vezes por segundo).
+  quem está na sala; Broadcast leva o início da partida e as posições, equipe
+  e estado de animação dos jogadores (10 vezes por segundo).
 - **Placar:** ao terminar a partida o resultado vai para `fl_matches` por
   `fl_submit_score` e aparece no ranking do lobby.
 
