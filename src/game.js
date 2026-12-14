@@ -544,5 +544,5 @@ async function bootOnline(){
 
 applyCfg();layout();
 const clock=new T.Clock();
-(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(running&&!isPortrait())update(dt);renderPeers(dt);ONL.sbT-=dt;if(ONL.sbT<=0){ONL.sbT=.5;drawScoreboard()}rd.render(scene,cam);if(pvOpen){pvG.rotation.y+=dt*.8;pv.render(pvS,pvC)}})();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(running)update(dt);renderPeers(dt);ONL.sbT-=dt;if(ONL.sbT<=0){ONL.sbT=.5;drawScoreboard()}rd.render(scene,cam);if(pvOpen){pvG.rotation.y+=dt*.8;pv.render(pvS,pvC)}})();
 bootOnline();
