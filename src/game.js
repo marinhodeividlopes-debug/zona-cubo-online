@@ -2,6 +2,9 @@ import { fetchSession, rpc, goLogin, getToken } from './supabase.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { Sala } from './room.js';
 import { esc as escapeHtml, avatarStyle, initials, copyText } from './ui.js';
+import { installRotationGate, lockLandscape } from './rotacao.js';
+
+installRotationGate({ autoLock: true });
 
 const T=THREE,R=Math.random,$=id=>document.getElementById(id);
 const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
@@ -15,7 +18,7 @@ const isPortrait=()=>innerHeight>innerWidth;
 function layout(){const w=innerWidth,h=innerHeight;
   const l=(innerWidth-w)/2,t=(innerHeight-h)/2,c=rd.domElement,hs=$('hud').style;
   rd.setSize(w,h);c.style.left=l+'px';c.style.top=t+'px';hs.left=l+'px';hs.top=t+'px';hs.width=w+'px';hs.height=h+'px';
-  cam.aspect=w/h;cam.updateProjectionMatrix();$('rot').style.display=isPortrait()?'flex':'none';if(isPortrait())fire=false}
+  cam.aspect=w/h;cam.updateProjectionMatrix();if(isPortrait())fire=false}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
 scene.add(new T.HemisphereLight(0xfff0d8,0x3a4a5a,1));
 const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(10,20,5);scene.add(sun);
@@ -90,7 +93,7 @@ function hurt(n){hp-=n;$('dm').style.opacity=.8;setTimeout(()=>$('dm').style.opa
 function show(t,s,b){$('ot').textContent=t;$('os').textContent=s;$('go').textContent=b;$('ov').style.display='flex'}
 function reset(){enemies.forEach(e=>scene.remove(e));enemies.length=0;hp=100;ammo=W.mag;reloading=0;score=0;wave=mode==='surv'?0:1;spawnT=1;timeLeft=120;zp=0;zoneT=30;upChoice=upDone=false;dmgM=rlM=rateM=spdM=1;$('up').style.display='none';zoneG.visible=mode==='zone';moveZone();P.set(0,1.7,0);yaw=0;pitch=0;dead=false;sprint=crouch=false;jy=vy=0;eye=1.7;sync()}
 
-$('go').onclick=()=>{if(touch){try{(document.documentElement.requestFullscreen()||Promise.resolve()).then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
+$('go').onclick=()=>{if(touch)lockLandscape();
   $('rm').style.display='none';startGame()};
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&running&&!touch){running=false;fire=false;show('Pausado','','Continuar')}});
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR')reload();if(e.code==='Space'){wantJump=true;e.preventDefault()}if(e.code==='KeyC'&&!e.repeat)toggleCrouch();if(upChoice&&/^Digit[1-3]$/.test(e.code))pickUp(+e.code[5]-1)});addEventListener('keyup',e=>keys[e.code]=0);
@@ -425,7 +428,7 @@ async function enterRoom(code){
 $('rb').onclick=openRoomPanel;
 $('onl').onclick=openRoomPanel;
 $('rm_back').onclick=()=>{$('rm').style.display='none'};
-$('rm_solo').onclick=()=>{$('rm').style.display='none';startGame()};
+$('rm_solo').onclick=()=>{if(touch)lockLandscape();$('rm').style.display='none';startGame()};
 $('rm_new').onclick=async()=>{
   const res=await rpc('fl_create_room',{p_token:getToken(),p_mode:rmMode});
   if(!res||!res.ok){$('rm_msg').textContent=res?.error||'Não foi possível criar a sala.';return}
@@ -441,6 +444,7 @@ $('rm_join').onclick=async()=>{
 $('rm_code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)});
 $('lb_go').onclick=()=>{
   if(!ONL.room)return;
+  if(touch)lockLandscape();
   if(ONL.room.status==='playing'||!ONL.isHost){startMatch(ONL.room.mode);return}
   hostStart();
 };

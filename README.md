@@ -64,6 +64,14 @@ não é automático por push. O build da Vercel baixa o tarball desta branch `ma
 e roda `npm install && npm run build` (saída `dist/`), então para publicar
 alterações basta fazer push aqui e pedir um novo deploy.
 
+## Tela na horizontal
+
+O site foi feito para rodar sempre na horizontal. No celular, ao tocar na tela o
+jogo entra em tela cheia e trava a orientação (`screen.orientation.lock`); se o
+aparelho estiver em pé, aparece um aviso de "gire o celular" que bloqueia o uso
+até girar. Quem salvar o site na tela inicial recebe o atalho já em tela cheia e
+na horizontal, porque o `manifest.webmanifest` declara `"orientation": "landscape"`.
+
 ## Controles
 
 - **PC:** WASD para andar, mouse para olhar/atirar, R recarrega, Espaço pula,

@@ -3,6 +3,9 @@ import { fetchSession, rpc, signOut, goLogin } from './supabase.js';
 import { Presenca } from './room.js';
 import { $, $$, esc, avatarStyle, initials, busy, toast } from './ui.js';
 import { MODES } from './config.js';
+import { installRotationGate } from './rotacao.js';
+
+installRotationGate();
 
 let session = null;
 let presence = null;
