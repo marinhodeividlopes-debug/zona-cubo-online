@@ -108,7 +108,7 @@ function spawn(boss){const g=new T.Group(),c=boss?0x8b0000:[0xe4572e,0x7b2cbf,0x
   if(boss)g.scale.setScalar(2);g.position.set(x,0,z);scene.add(g);enemies.push(g)}
 
 const P=cam.position;P.set(0,1.7,0);
-let mode='surv',inGame=false,timeLeft=120,zp=0,zoneT=30,upChoice=false,upDone=false,dmgM=1,rlM=1,rateM=1,spdM=1,sprint=false,crouch=false,wantJump=false,jy=0,vy=0,eye=1.7,yaw=0,pitch=0,hp=100,ammo=W.mag,reloading=0,score=0,wave=0,fire=false,cool=0,running=false,dead=false,spawnT=1,time=0,playerAnim='parado',ffaInvuln=0;
+let mode='surv',inGame=false,timeLeft=120,zp=0,zoneT=30,upChoice=false,upDone=false,dmgM=1,rlM=1,rateM=1,spdM=1,sprint=false,crouch=false,wantJump=false,jy=0,vy=0,eye=1.7,yaw=0,pitch=0,recoilPitch=0,recoilYaw=0,moveVx=0,moveVz=0,hp=100,ammo=W.mag,reloading=0,score=0,wave=0,fire=false,cool=0,running=false,dead=false,spawnT=1,time=0,playerAnim='parado',ffaInvuln=0;
 const keys={},joy={x:0,y:0},ray=new T.Raycaster(),fwd=new T.Vector3();
 
 function visible(from,dir,d){ray.set(from,dir);ray.far=d;return ray.intersectObjects(obs).length===0}
@@ -121,7 +121,7 @@ function targetPeer(cone){cam.getWorldDirection(fwd);let best=null,ba=cone;
   for(const [id,o] of ONL.peers){const v=new T.Vector3(o.g.position.x,P.y,o.g.position.z).sub(P),d=v.length();if(d<1||d>60)continue;v.normalize();const ang=v.angleTo(fwd);if(ang<ba&&visible(P,v,d)){ba=ang;best={id,o,v,head:Math.abs(P.y-o.g.position.y-2.1)<.55}}}
   return best}
 function reload(){if(!reloading&&ammo<W.mag)reloading=W.rl*rlM}
-function shoot(){if(ammo<=0){reload();return}ammo--;fl.visible=true;setTimeout(()=>fl.visible=false,50);pitch+=.008;
+function shoot(){if(ammo<=0){reload();return}ammo--;fl.visible=true;setTimeout(()=>fl.visible=false,50);recoilPitch+=.008;recoilYaw+=(Math.random()-.5)*.002;
   if(mode==='ffa'&&ONL.sala){const p=targetPeer(.12);if(p){ONL.sala.send('acerto',{target:p.id,attacker:ONL.me.id,dmg:(p.head?W.head:W.body)*dmgM,head:p.head});$('hm').style.opacity=1;setTimeout(()=>$('hm').style.opacity=0,120)}if(ammo===0)reload();return}
   const t=target(cfg.aa?W.cone:W.cone*.2);
   if(t){const u=t.e.userData;u.hp-=(t.head?W.head:W.body)*dmgM;const q=Math.max(u.hp/u.mx,.001);u.fg.scale.x=q;u.fg.position.x=-(1-q)/2;$('hm').style.opacity=1;setTimeout(()=>$('hm').style.opacity=0,120);
@@ -132,7 +132,7 @@ function hurt(n){if(mode==='ffa'){if(ffaInvuln>0)return;hp-=n;$('dm').style.opac
 function respawnFfa(){hp=100;ffaInvuln=2;const a=R()*Math.PI*2,rr=8+R()*10;P.set(Math.cos(a)*rr,1.7,Math.sin(a)*rr);toastMsg('Você foi eliminado. Ressurgindo...')}
 function receiveKill(p){if(!p)return;if(p.killer===ONL.me?.id){score++;toastMsg('Eliminação +1')}const victim=ONL.peers.get(p.victim);if(victim)victim.score=0;if(p.victim===ONL.me?.id)respawnFfa()}
 function show(t,s,b){$('ot').textContent=t;$('os').textContent=s;$('go').textContent=b;$('ov').style.display='flex'}
-function reset(){enemies.forEach(e=>scene.remove(e));enemies.length=0;hp=100;ammo=W.mag;reloading=0;score=0;wave=mode==='surv'?0:1;spawnT=1;timeLeft=mode==='ffa'?300:120;zp=0;zoneT=30;ffaInvuln=0;upChoice=upDone=false;dmgM=rlM=rateM=spdM=1;$('up').style.display='none';zoneG.visible=mode==='zone';moveZone();P.set(0,1.7,0);yaw=0;pitch=0;dead=false;sprint=crouch=false;jy=vy=0;eye=1.7;sync()}
+function reset(){enemies.forEach(e=>scene.remove(e));enemies.length=0;moveVx=moveVz=0;recoilPitch=recoilYaw=0;hp=100;ammo=W.mag;reloading=0;score=0;wave=mode==='surv'?0:1;spawnT=1;timeLeft=mode==='ffa'?300:120;zp=0;zoneT=30;ffaInvuln=0;upChoice=upDone=false;dmgM=rlM=rateM=spdM=1;$('up').style.display='none';zoneG.visible=mode==='zone';moveZone();P.set(0,1.7,0);yaw=0;pitch=0;dead=false;sprint=crouch=false;jy=vy=0;eye=1.7;sync()}
 
 $('go').onclick=()=>{if(touch)lockLandscape();
   $('rm').style.display='none';startGame()};
@@ -144,7 +144,7 @@ addEventListener('mousedown',e=>{if(document.pointerLockElement)fire=true;else i
 // Único joystick analógico touch. A base fixa controla 360 graus e o botão
 // central retorna ao centro sempre que o dedo é solto.
 let jid=null,lid=null,ll=[0,0];const L=$('L'),stick=$('stick'),JR=48;
-function joyMove(x,y){const r=L.getBoundingClientRect();let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}joy.x=dx/JR;joy.y=dy/JR;stick.style.transform=`translate(${dx}px,${dy}px)`}
+function joyMove(x,y){const r=L.getBoundingClientRect();let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l;l=JR}const raw=l/JR,dead=.12;if(raw<=dead){joy.x=joy.y=0;dx=dy=0}else{const scaled=Math.pow((raw-dead)/(1-dead),1.08);joy.x=dx/l*scaled;joy.y=dy/l*scaled}stick.style.transform=`translate(${dx}px,${dy}px)`}
 function joyStart(x,y,id){jid=id;joyMove(x,y)}
 function joyEnd(){jid=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}
 L.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();joyStart(e.clientX,e.clientY,e.pointerId);try{L.setPointerCapture(e.pointerId)}catch{}});
@@ -192,10 +192,11 @@ function update(dt){time+=dt;
   playerAnim=(jy>0||vy>0||wantJump)?'pular':crouch?'agachar':fire?'atirar':l>.1?((sprint||keys.ShiftLeft||keys.ShiftRight)?'correr':'andar'):'parado';
   const sy=Math.sin(yaw),cy=Math.cos(yaw),run=(sprint||keys.ShiftLeft||keys.ShiftRight)&&f>.3&&!crouch,spd=(crouch?3.2:run?10:6.2)*spdM;
   if(l<.1&&sprint){sprint=false;sync()}
-  // Alguns navegadores móveis entregam deltas quase nulos durante o toque;
-  // usa um passo mínimo apenas no deslocamento para o controle não parecer travado.
-  const moveDt=Math.min(.05,Math.max(dt,1/120));
-  move(P,(-sy*f+cy*r)*spd*moveDt,(-cy*f-sy*r)*spd*moveDt);
+  // Deadzone radial e aceleração frame-rate independente: o joystick não deriva
+  // e o soldado não para bruscamente ao soltar o dedo.
+  const moveDt=Math.min(.05,Math.max(dt,1/120)),wantX=(-sy*f+cy*r)*spd,wantZ=(-cy*f-sy*r)*spd,blend=1-Math.exp(-14*dt);
+  moveVx+=(wantX-moveVx)*blend;moveVz+=(wantZ-moveVz)*blend;
+  move(P,moveVx*moveDt,moveVz*moveDt);
   if(wantJump&&jy===0&&vy===0){vy=6.5;if(crouch){crouch=false;sync()}}wantJump=false;
   if(jy>0||vy>0){vy-=18*dt;jy+=vy*dt;if(jy<=0){jy=0;vy=0}}
   eye+=((crouch?1.05:1.7)-eye)*Math.min(1,12*dt);P.y=eye+jy;
@@ -203,7 +204,8 @@ function update(dt){time+=dt;
   // ajuda de mira leve: puxa a câmera devagar na direção do inimigo mais próximo da mira
   if(fire&&cfg.aa){const t=target(.14);if(t){const ty=Math.atan2(-t.v.x,-t.v.z),tp=Math.asin(t.v.y),k=Math.min(1,4*dt);
     yaw+=Math.atan2(Math.sin(ty-yaw),Math.cos(ty-yaw))*k;pitch+=(tp-pitch)*k}}
-  cam.rotation.set(pitch,yaw,0);
+  recoilPitch*=Math.exp(-12*dt);recoilYaw*=Math.exp(-16*dt);
+  cam.rotation.set(pitch+recoilPitch,yaw+recoilYaw,0);
   cool-=dt;if(reloading>0){reloading-=dt;if(reloading<=0){reloading=0;ammo=W.mag}}
   if(fire&&cool<=0&&!reloading){shoot();cool=W.rate*rateM}
   for(const e of enemies){const u=e.userData,dx=P.x-e.position.x,dz=P.z-e.position.z,d=Math.hypot(dx,dz),sp=(2.2+wave*.15)*(u.boss?.6:1);
