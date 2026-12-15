@@ -108,7 +108,7 @@ function spawn(boss){const g=new T.Group(),c=boss?0x8b0000:[0xe4572e,0x7b2cbf,0x
   if(boss)g.scale.setScalar(2);g.position.set(x,0,z);scene.add(g);enemies.push(g)}
 
 const P=cam.position;P.set(0,1.7,0);
-let mode='surv',inGame=false,timeLeft=120,zp=0,zoneT=30,upChoice=false,upDone=false,dmgM=1,rlM=1,rateM=1,spdM=1,sprint=false,crouch=false,wantJump=false,jy=0,vy=0,eye=1.7,yaw=0,pitch=0,hp=100,ammo=W.mag,reloading=0,score=0,wave=0,fire=false,cool=0,running=false,dead=false,spawnT=1,time=0,playerAnim='parado';
+let mode='surv',inGame=false,timeLeft=120,zp=0,zoneT=30,upChoice=false,upDone=false,dmgM=1,rlM=1,rateM=1,spdM=1,sprint=false,crouch=false,wantJump=false,jy=0,vy=0,eye=1.7,yaw=0,pitch=0,hp=100,ammo=W.mag,reloading=0,score=0,wave=0,fire=false,cool=0,running=false,dead=false,spawnT=1,time=0,playerAnim='parado',ffaInvuln=0;
 const keys={},joy={x:0,y:0},ray=new T.Raycaster(),fwd=new T.Vector3();
 
 function visible(from,dir,d){ray.set(from,dir);ray.far=d;return ray.intersectObjects(obs).length===0}
@@ -117,16 +117,22 @@ function target(cone){cam.getWorldDirection(fwd);let best=null,ba=cone;
     const v=new T.Vector3(e.position.x,y*e.scale.y,e.position.z).sub(P),d=v.length();v.normalize();
     const ang=v.angleTo(fwd);if(ang<ba&&visible(P,v,d)){ba=ang;best={e,head,v}}}
   return best}
+function targetPeer(cone){cam.getWorldDirection(fwd);let best=null,ba=cone;
+  for(const [id,o] of ONL.peers){const v=new T.Vector3(o.g.position.x,P.y,o.g.position.z).sub(P),d=v.length();if(d<1||d>60)continue;v.normalize();const ang=v.angleTo(fwd);if(ang<ba&&visible(P,v,d)){ba=ang;best={id,o,v,head:Math.abs(P.y-o.g.position.y-2.1)<.55}}}
+  return best}
 function reload(){if(!reloading&&ammo<W.mag)reloading=W.rl*rlM}
 function shoot(){if(ammo<=0){reload();return}ammo--;fl.visible=true;setTimeout(()=>fl.visible=false,50);pitch+=.008;
+  if(mode==='ffa'&&ONL.sala){const p=targetPeer(.12);if(p){ONL.sala.send('acerto',{target:p.id,attacker:ONL.me.id,dmg:(p.head?W.head:W.body)*dmgM,head:p.head});$('hm').style.opacity=1;setTimeout(()=>$('hm').style.opacity=0,120)}if(ammo===0)reload();return}
   const t=target(cfg.aa?W.cone:W.cone*.2);
   if(t){const u=t.e.userData;u.hp-=(t.head?W.head:W.body)*dmgM;const q=Math.max(u.hp/u.mx,.001);u.fg.scale.x=q;u.fg.position.x=-(1-q)/2;$('hm').style.opacity=1;setTimeout(()=>$('hm').style.opacity=0,120);
     if(u.hp<=0){scene.remove(t.e);enemies.splice(enemies.indexOf(t.e),1);score+=(t.head?15:10)+(u.boss?100:0);if(mode==='time'&&t.head)timeLeft+=3}}
   if(ammo===0)reload()}
-function hurt(n){hp-=n;$('dm').style.opacity=.8;setTimeout(()=>$('dm').style.opacity=0,90);
+function hurt(n){if(mode==='ffa'){if(ffaInvuln>0)return;hp-=n;$('dm').style.opacity=.8;setTimeout(()=>$('dm').style.opacity=0,90);if(hp<=0){hp=0;const killer=arguments[1]||null;ONL.sala?.send('kill',{killer,victim:ONL.me?.id});respawnFfa()}return}hp-=n;$('dm').style.opacity=.8;setTimeout(()=>$('dm').style.opacity=0,90);
   if(hp<=0){hp=0;endGame('Fim de jogo')}}
+function respawnFfa(){hp=100;ffaInvuln=2;const a=R()*Math.PI*2,rr=8+R()*10;P.set(Math.cos(a)*rr,1.7,Math.sin(a)*rr);toastMsg('Você foi eliminado. Ressurgindo...')}
+function receiveKill(p){if(!p)return;if(p.killer===ONL.me?.id){score++;toastMsg('Eliminação +1')}const victim=ONL.peers.get(p.victim);if(victim)victim.score=0;if(p.victim===ONL.me?.id)respawnFfa()}
 function show(t,s,b){$('ot').textContent=t;$('os').textContent=s;$('go').textContent=b;$('ov').style.display='flex'}
-function reset(){enemies.forEach(e=>scene.remove(e));enemies.length=0;hp=100;ammo=W.mag;reloading=0;score=0;wave=mode==='surv'?0:1;spawnT=1;timeLeft=120;zp=0;zoneT=30;upChoice=upDone=false;dmgM=rlM=rateM=spdM=1;$('up').style.display='none';zoneG.visible=mode==='zone';moveZone();P.set(0,1.7,0);yaw=0;pitch=0;dead=false;sprint=crouch=false;jy=vy=0;eye=1.7;sync()}
+function reset(){enemies.forEach(e=>scene.remove(e));enemies.length=0;hp=100;ammo=W.mag;reloading=0;score=0;wave=mode==='surv'?0:1;spawnT=1;timeLeft=mode==='ffa'?300:120;zp=0;zoneT=30;ffaInvuln=0;upChoice=upDone=false;dmgM=rlM=rateM=spdM=1;$('up').style.display='none';zoneG.visible=mode==='zone';moveZone();P.set(0,1.7,0);yaw=0;pitch=0;dead=false;sprint=crouch=false;jy=vy=0;eye=1.7;sync()}
 
 $('go').onclick=()=>{if(touch)lockLandscape();
   $('rm').style.display='none';startGame()};
@@ -205,7 +211,9 @@ function update(dt){time+=dt;
     if(d>9)move(e.position,dx/d*sp*dt,dz/d*sp*dt);else move(e.position,-dz/d*u.sg*sp*.6*dt,dx/d*u.sg*sp*.6*dt);
     e.position.y=Math.abs(Math.sin(time*6+u.ph))*.12;
     u.cd-=dt;if(u.cd<=0&&d<32){u.cd=1.4+R()*1.6;if(R()<(crouch?.35:.55)){const v=new T.Vector3(e.position.x,1.6,e.position.z).sub(P);if(visible(P,v.clone().normalize(),v.length()))hurt(u.boss?15:7)}}}
-  if(mode==='time'){timeLeft-=dt;if(timeLeft<=0){endGame('Tempo esgotado');return}keepEnemies(7,dt)}
+  ffaInvuln=Math.max(0,ffaInvuln-dt);
+  if(mode==='ffa'){timeLeft-=dt;if(timeLeft<=0){if(ONL.sala?.send('fim',{winner:ONL.me?.id,score:Math.round(score)}),!ONL.sala||ONL.isHost)finishFfa();return}}
+  else if(mode==='time'){timeLeft-=dt;if(timeLeft<=0){endGame('Tempo esgotado');return}keepEnemies(7,dt)}
   else if(mode==='zone'){zoneT-=dt;if(zoneT<=0){moveZone();zoneT=30}
     const zx=zoneG.position.x,zz=zoneG.position.z,inZ=Math.hypot(P.x-zx,P.z-zz)<ZR,cont=enemies.some(e=>Math.hypot(e.position.x-zx,e.position.z-zz)<ZR);
     zm.forEach(m=>m.color.setHex(inZ?(cont?0xff3b30:0x5be3b0):0xffffff));
@@ -216,7 +224,7 @@ function update(dt){time+=dt;
     else{spawnT-=dt;if(spawnT<=0){wave++;const boss=wave%5===0,n=Math.min(2+wave*2,14)>>(boss?1:0);for(let i=0;i<n;i++)spawn();if(boss)spawn(true);upDone=false;spawnT=2.5}}}
   if(ONL.sala){ONL.syncT-=dt;if(ONL.syncT<=0){ONL.syncT=.1;
     ONL.sala.send('pos',{id:ONL.me.id,team:chr.team,x:+P.x.toFixed(2),z:+P.z.toFixed(2),ry:+(yaw+Math.PI).toFixed(2),s:Math.round(score),hp:Math.ceil(hp),a:playerAnim})}}
-  $('hp').style.width=hp+'%';$('hv').textContent=Math.ceil(hp);$('am').textContent=reloading?'Recarregando...':ammo+' / '+W.mag;$('wv').textContent=mode==='time'?'Tempo '+Math.max(0,Math.ceil(timeLeft))+'s':mode==='zone'?'Zona '+Math.floor(zp)+'/100':'Onda '+wave+(wave%5===0?' (CHEFE)':'');$('sc').textContent=score+' pontos'+(mode==='zone'?'  |  zona muda em '+Math.ceil(zoneT)+'s':'')}
+  $('hp').style.width=hp+'%';$('hv').textContent=Math.ceil(hp);$('am').textContent=reloading?'Recarregando...':ammo+' / '+W.mag;$('wv').textContent=mode==='ffa'?'Tempo '+Math.floor(timeLeft/60)+':'+String(Math.max(0,Math.ceil(timeLeft)%60)).padStart(2,'0'):mode==='time'?'Tempo '+Math.max(0,Math.ceil(timeLeft))+'s':mode==='zone'?'Zona '+Math.floor(zp)+'/100':'Onda '+wave+(wave%5===0?' (CHEFE)':'');$('sc').textContent=mode==='ffa'?score+' kills':score+' pontos'+(mode==='zone'?'  |  zona muda em '+Math.ceil(zoneT)+'s':'');drawScoreboard()}
 
 // personagem: 0 = contra-terrorista claro, 1 = terrorista tático escuro
 function buildAvatar(c){const g=new T.Group(),B=(w,h,d,col,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(col));m.position.set(x,y,z);g.add(m);return m},
@@ -367,7 +375,7 @@ function renderPeers(dt){
 
 function drawScoreboard(){
   const box=$('sb');
-  if(!ONL.sala||!running||ONL.presence.length<2){box.style.display='none';return}
+  if(!running||mode!=='ffa'){box.style.display='none';return}
   const rows=[{id:ONL.me.id,nome:ONL.me.username,s:Math.round(score),me:true}]
     .concat(ONL.presence.filter(p=>p.id!==ONL.me.id).map(p=>({id:p.id,nome:p.nome,s:Math.round(ONL.peers.get(p.id)?.score||0)})));
   rows.sort((a,b)=>b.s-a.s);
@@ -430,6 +438,8 @@ function startMatch(modeId,mapId=rmMap){
   toastMsg('Partida iniciada');
 }
 
+function finishFfa(){if(!running)return;running=false;inGame=false;fire=false;document.exitPointerLock&&document.exitPointerLock();const rows=[{id:ONL.me?.id,nome:ONL.me?.username||'Você',s:score}].concat([...ONL.peers].map(([id,o])=>({id,nome:o.nome,s:o.score||0}))).sort((a,b)=>b.s-a.s);const win=rows[0];show(win?.id===ONL.me?.id?'Parabéns, seu inútil':'Fim da partida',win?`${win.nome} venceu com ${win.s} kills.`:'Partida encerrada','Jogar de novo');submitScore()}
+
 async function hostStart(){
   const res=await rpc('fl_start_room',{p_token:getToken(),p_code:ONL.code});
   if(!res||!res.ok){toastMsg(res?.error||'Não foi possível iniciar.');return}
@@ -465,6 +475,9 @@ async function connectRoom(){
     onStart:p=>{ONL.room.status='playing';startMatch(p.mode||ONL.room.mode,p.map||rmMap)},
     onPos:p=>applyPeer(p),
     onNote:p=>{if(p&&p.texto)toastMsg(p.texto)},
+    onHit:p=>{if(mode==='ffa'&&p?.target===ONL.me?.id)hurt(Number(p.dmg)||0,p.attacker)},
+    onKill:p=>receiveKill(p),
+    onEnd:p=>{if(mode==='ffa')finishFfa()},
   }});
   try{await ONL.sala.connect()}catch(e){toastMsg('Sem conexão com a sala. Tente de novo.');ONL.sala=null;openRoomPanel();return}
   drawRm();updateOnl();

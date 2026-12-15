@@ -32,6 +32,8 @@ export class Sala {
       .on('presence', { event: 'leave' }, () => this.emitPresence())
       .on('broadcast', { event: 'inicio' }, ({ payload }) => this.handlers.onStart?.(payload || {}))
       .on('broadcast', { event: 'pos' }, ({ payload }) => this.handlers.onPos?.(payload || {}))
+      .on('broadcast', { event: 'acerto' }, ({ payload }) => this.handlers.onHit?.(payload || {}))
+      .on('broadcast', { event: 'kill' }, ({ payload }) => this.handlers.onKill?.(payload || {}))
       .on('broadcast', { event: 'fim' }, ({ payload }) => this.handlers.onEnd?.(payload || {}))
       .on('broadcast', { event: 'modo' }, ({ payload }) => this.handlers.onMode?.(payload || {}))
       .on('broadcast', { event: 'recado' }, ({ payload }) => this.handlers.onNote?.(payload || {}));
