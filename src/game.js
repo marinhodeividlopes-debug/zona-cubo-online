@@ -285,7 +285,8 @@ function openUp(){hp=Math.min(100,hp+20);upList=UPS.slice().sort(()=>R()-.5).sli
 function pickUp(i){if(!upChoice)return;upList[i].f();$('up').style.display='none';upChoice=false;spawnT=1.5}
 const MODES=[{id:'surv',n:'Sobrevivência',d:'Ondas infinitas. A cada 5 ondas vem um chefe, e entre as ondas você escolhe um upgrade.'},
  {id:'time',n:'Contra o relógio',d:'2 minutos para derrubar o máximo de inimigos. Tiro na cabeça dá +3 segundos.'},
- {id:'zone',n:'Capturar a zona',d:'Fique dentro da zona marcada para ganhar pontos e chegue a 100. Inimigos dentro da zona travam os pontos.'}];
+ {id:'zone',n:'Capturar a zona',d:'Fique dentro da zona marcada para ganhar pontos e chegue a 100. Inimigos dentro da zona travam os pontos.'},
+ {id:'ffa',n:'Todos contra todos',d:'5 minutos. Enfrente os outros jogadores e termine com o maior número de kills.'}];
 const MAPS=[{id:'cidade',n:'Cidade industrial',d:'Casas, muros e contêineres.'},{id:'patio',n:'Pátio de contêineres',d:'A mesma área com clima e piso mais frios.'}];
 let rmMap='cidade',activeMap='cidade';
 try{rmMap=localStorage.getItem('zc_map')||'cidade'}catch(e){}
