@@ -20,6 +20,7 @@ const CSS = `
 #gir button{font:700 15px 'Chakra Petch',system-ui;padding:13px 24px;border:0;border-radius:10px;
   background:linear-gradient(135deg,#ffa24d,#ff4f1d);color:#fff;box-shadow:0 10px 26px #ff5a1f45}
 #gir button:active{transform:translateY(1px)}
+#gir .portrait-test{background:#26394a;border:1px solid #ffffff33;font-size:13px}
 #gir small{color:#7f97a6;font:400 12px Inter,system-ui,sans-serif;max-width:300px;min-height:16px}
 .fullscreen-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .fullscreen-btn .fs-icon{font-size:17px;line-height:1}
@@ -31,6 +32,7 @@ const CSS = `
 
 let overlay = null;
 let note = null;
+let portraitTest = false;
 
 export function portrait() {
   return window.innerHeight > window.innerWidth;
@@ -101,7 +103,7 @@ export async function lockLandscape() {
 
 function refresh() {
   if (!overlay) return;
-  overlay.classList.toggle('on', coarse && portrait());
+  overlay.classList.toggle('on', coarse && portrait() && !portraitTest);
 }
 
 function build() {
@@ -119,11 +121,18 @@ function build() {
     '<h2>Gire o celular</h2>' +
     '<p>O Zona Cubo é jogado com a tela na horizontal. Vire o aparelho para continuar.</p>' +
     '<button type="button">Jogar na horizontal</button>' +
+    '<button type="button" class="portrait-test">Testar mesmo assim em retrato</button>' +
     '<small></small>';
   document.body.append(overlay);
   note = overlay.querySelector('small');
 
-  overlay.querySelector('button').addEventListener('click', async () => {
+  overlay.querySelector('.portrait-test').addEventListener('click', () => {
+    portraitTest = true;
+    note.textContent = 'Modo de teste em retrato ativado.';
+    refresh();
+  });
+
+  overlay.querySelector('button:not(.portrait-test)').addEventListener('click', async () => {
     note.textContent = 'Pedindo tela cheia...';
     const ok = await lockLandscape();
     setTimeout(refresh, 250);
