@@ -438,7 +438,7 @@ function startMatch(modeId,mapId=rmMap){
   toastMsg('Partida iniciada');
 }
 
-function finishFfa(){if(!running)return;running=false;inGame=false;fire=false;document.exitPointerLock&&document.exitPointerLock();const rows=[{id:ONL.me?.id,nome:ONL.me?.username||'Você',s:score}].concat([...ONL.peers].map(([id,o])=>({id,nome:o.nome,s:o.score||0}))).sort((a,b)=>b.s-a.s);const win=rows[0];show(win?.id===ONL.me?.id?'Parabéns, seu inútil':'Fim da partida',win?`${win.nome} venceu com ${win.s} kills.`:'Partida encerrada','Jogar de novo');submitScore()}
+function finishFfa(){if(!running)return;running=false;inGame=false;fire=false;document.exitPointerLock&&document.exitPointerLock();const rows=[{id:ONL.me?.id,nome:ONL.me?.username||'Você',s:score}].concat([...ONL.peers].map(([id,o])=>({id,nome:o.nome,s:o.score||0}))).sort((a,b)=>b.s-a.s);const win=rows[0];show('Parabéns, seu inútil',win?`${win.nome} venceu com ${win.s} kills.`:'Partida encerrada','Jogar de novo');submitScore()}
 
 async function hostStart(){
   const res=await rpc('fl_start_room',{p_token:getToken(),p_code:ONL.code});
